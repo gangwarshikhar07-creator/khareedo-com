@@ -1,4 +1,4 @@
-﻿# Khareedo.com — Full-Stack E-Commerce Platform
+# Khareedo.com — Full-Stack E-Commerce Platform
 
 Khareedo.com is a modern, responsive full-stack e-commerce web application inspired by Amazon and Flipkart, built completely with **JavaScript** (React, Vite, Tailwind CSS, Node.js, Express.js, MongoDB, Mongoose, and Razorpay Test Mode).
 

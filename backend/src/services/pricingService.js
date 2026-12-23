@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Server-side pricing engine for Khareedo.com.
  * All totals, discounts, and delivery fees are ALWAYS computed on the server
  * from authoritative product prices in MongoDB — never trusted from the client.

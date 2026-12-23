@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { buildFallbackImage } from '../../utils/fallbackImage';
 
 export function SmartImage({ src, alt, className = '', label, loading = 'lazy' }) {

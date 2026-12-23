@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Generates a crisp inline SVG placeholder so products/categories
  * never show a broken image icon even in offline college demo environments.
  */

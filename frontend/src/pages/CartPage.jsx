@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Minus, Plus, ShoppingCart, Tag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';

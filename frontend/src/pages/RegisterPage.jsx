@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, Phone, ShoppingBag, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';

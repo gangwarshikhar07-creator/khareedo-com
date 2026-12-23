@@ -1,4 +1,4 @@
-﻿import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../services/api';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, ShieldCheck, Truck, Headphones, RotateCcw } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';

@@ -1,4 +1,4 @@
-﻿import { Product } from '../models/Product.js';
+import { Product } from '../models/Product.js';
 import { Category, slugifyText } from '../models/Category.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
