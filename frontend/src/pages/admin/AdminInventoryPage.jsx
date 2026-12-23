@@ -15,7 +15,7 @@ export function AdminInventoryPage() {
   const loadInventory = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await api.get('/products', { params: { limit: 50, includeInactive: true } });
+      const { data } = await api.get('/products', { params: { limit: 200, includeInactive: true } });
       const list = data.products || [];
       setProducts(list);
       const map = {};

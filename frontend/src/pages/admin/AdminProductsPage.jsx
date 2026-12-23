@@ -41,7 +41,7 @@ export function AdminProductsPage() {
     setLoading(true);
     try {
       const [prodRes, catRes] = await Promise.all([
-        api.get('/products', { params: { limit: 50, includeInactive: true, search } }),
+        api.get('/products', { params: { limit: 200, includeInactive: true, search } }),
         api.get('/categories', { params: { includeInactive: true } }),
       ]);
       setProducts(prodRes.data.products || []);

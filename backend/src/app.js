@@ -16,6 +16,7 @@ import orderRoutes from './routes/orderRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { Product } from './models/Product.js';
 import { runSeedData } from './seeds/seed.js';
+import { seedCatalogIdempotent } from './seeds/catalog120.js';
 
 const app = express();
 
@@ -99,6 +100,26 @@ app.get('/api/seed-init', async (req, res, next) => {
     return res.json({
       success: true,
       message: 'Khareedo.com seeded successfully with all categories, sneakers, clothing, products, and demo logins!',
+      ...summary,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Duplicate-free catalog expansion route (adds/updates all 12 categories & 120+ unique products)
+// Never deletes existing users, orders, payments, carts, wishlists, or reviews!
+app.get('/api/seed-catalog', async (req, res, next) => {
+  try {
+    const expectedKey = process.env.SEED_SECRET || 'khareedo-init-2026';
+    if (req.query.key !== expectedKey) {
+      return res.status(403).json({ success: false, message: 'Invalid seed key.' });
+    }
+
+    const summary = await seedCatalogIdempotent();
+    return res.json({
+      success: true,
+      message: `Catalog synced without duplicates! ${summary.totalProductsInDb} active products available across ${summary.totalCategoriesInDb} categories.`,
       ...summary,
     });
   } catch (err) {

@@ -255,3 +255,19 @@ This project includes [`render.yaml`](./render.yaml) and [`frontend/public/_redi
 5. **Seed sample products & demo accounts**:
    - In Render Backend **Shell** (or locally with Atlas `MONGODB_URI` set), run `npm run seed`.
 6. **Note on Free Tier**: Render free web services sleep after ~15 min of inactivity; the first request after sleep takes ~30–50 seconds to wake up.
+
+
+---
+
+## Duplicate-Free 120-Product Catalog Script
+
+To add or refresh all **12 categories and 120 unique products** (10 per category) **without duplicating records or deleting existing users/orders**:
+
+- **Local CLI**:
+  ```bash
+  cd backend
+  npm run seed:catalog
+  ```
+- **Render (No Shell needed)**:
+  Open `https://<your-backend-url>/api/seed-catalog?key=<SEED_SECRET>` once in your browser (default key for demo: `khareedo-init-2026`).
+  Running it multiple times performs MongoDB `upsert` by unique `slug` / `sku` and never duplicates products or wipes customer orders.

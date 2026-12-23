@@ -42,6 +42,12 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Category is required'],
       index: true,
     },
+    subcategory: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [80, 'Subcategory cannot exceed 80 characters'],
+    },
     description: {
       type: String,
       required: [true, 'Product description is required'],

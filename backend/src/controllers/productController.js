@@ -8,6 +8,7 @@ export const getProducts = asyncHandler(async (req, res) => {
   const {
     search,
     category,
+    subcategory,
     minPrice,
     maxPrice,
     minRating,
@@ -20,7 +21,7 @@ export const getProducts = asyncHandler(async (req, res) => {
   } = req.query;
 
   const page = sanitizePositiveInt(req.query.page, 1, 1, 1000);
-  const limit = sanitizePositiveInt(req.query.limit, 12, 1, 50);
+  const limit = sanitizePositiveInt(req.query.limit, 12, 1, 200);
 
   const filter = {};
   if (includeInactive !== 'true') {
@@ -32,9 +33,14 @@ export const getProducts = asyncHandler(async (req, res) => {
     filter.$or = [
       { name: safePattern },
       { brand: safePattern },
+      { subcategory: safePattern },
       { description: safePattern },
       { sku: safePattern },
     ];
+  }
+
+  if (subcategory && String(subcategory).trim()) {
+    filter.subcategory = new RegExp(escapeRegex(String(subcategory).trim()), 'i');
   }
 
   if (category && category !== 'all') {
@@ -163,6 +169,7 @@ export const createProduct = asyncHandler(async (req, res) => {
     sku,
     brand,
     category,
+    subcategory,
     description,
     highlights,
     specifications,
@@ -215,6 +222,7 @@ export const createProduct = asyncHandler(async (req, res) => {
     sku: generatedSku,
     brand: String(brand).trim(),
     category,
+    subcategory: String(subcategory || '').trim(),
     description: String(description).trim(),
     highlights: Array.isArray(highlights)
       ? highlights.map((h) => String(h).trim()).filter(Boolean)
@@ -255,6 +263,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
     sku,
     brand,
     category,
+    subcategory,
     description,
     highlights,
     specifications,
@@ -275,6 +284,9 @@ export const updateProduct = asyncHandler(async (req, res) => {
   if (category !== undefined) {
     if (!isValidObjectId(category)) throw new ApiError(400, 'Invalid category ID.');
     product.category = category;
+  }
+  if (subcategory !== undefined) {
+    product.subcategory = String(subcategory || '').trim();
   }
   if (description !== undefined) product.description = String(description).trim();
   if (Array.isArray(highlights)) {
