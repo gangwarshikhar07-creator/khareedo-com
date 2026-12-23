@@ -22,7 +22,7 @@ export function CategoryStrip({ categories = [] }) {
         </Link>
       </div>
 
-      <div className="mt-6 flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+      <div className="mt-6 flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {categories.map((cat) => (
           <Link
             key={cat._id}

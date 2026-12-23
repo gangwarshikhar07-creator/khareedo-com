@@ -160,7 +160,7 @@ Make sure MongoDB is running, then run:
 cd backend
 npm run seed
 ```
-This populates **9 categories**, **42 products** (including 5G mobiles, tablets, TWS earbuds, 4K smart TV, gaming monitors/controllers/mice, denim & hoodies, electric kettles, mixer grinders, toasters, air fryers, sofas, office chairs, and low-stock alerts), **5 verified reviews**, **7 sample orders** spanning multiple months (so revenue charts look populated immediately), and **demo accounts**:
+This populates **11 categories**, **54 products** (including Adidas Samba, Nike Air Force 1, Air Jordan 1, Nike Dunk Low, Puma One8, Puma Suede, Ultraboost, full Clothing section, 5G mobiles, tablets, TWS earbuds, 4K smart TV, gaming monitors/controllers/mice, kitchen appliances, sofas, office chairs, and low-stock alerts), **5 verified reviews**, **7 sample orders** spanning multiple months (so revenue charts look populated immediately), and **demo accounts**:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |

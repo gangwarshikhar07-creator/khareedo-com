@@ -324,7 +324,7 @@ export function Navbar() {
           >
             Trending Deals
           </Link>
-          {categories.slice(0, 9).map((cat) => (
+          {categories.slice(0, 11).map((cat) => (
             <Link
               key={cat._id}
               to={`/products?category=${cat.slug}`}
