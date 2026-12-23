@@ -1,5 +1,5 @@
 ﻿{
-  "name": "Khareedo.com-backend",
+  "name": "khareedo-backend",
   "version": "1.0.0",
   "description": "REST API backend for Khareedo.com full-stack e-commerce platform",
   "type": "module",
