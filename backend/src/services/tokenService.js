@@ -2,7 +2,7 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
-export const AUTH_COOKIE_NAME = 'Khareedo.com_token';
+export const AUTH_COOKIE_NAME = 'khareedo_token';
 
 export function signAuthToken(userId) {
   return jwt.sign({ id: String(userId) }, env.jwtSecret, {

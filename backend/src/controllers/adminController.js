@@ -150,6 +150,18 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
     }
   }
 
+  if (
+    order.paymentMethod === 'UPI_QR' &&
+    ['Confirmed', 'Shipped', 'Delivered'].includes(status) &&
+    order.paymentStatus !== 'Paid'
+  ) {
+    order.paymentStatus = 'Paid';
+    await Payment.findOneAndUpdate(
+      { order: order._id },
+      { status: 'captured', verifiedAt: new Date() }
+    );
+  }
+
   if (status === 'Delivered') {
     order.deliveredAt = new Date();
     if (order.paymentMethod === 'COD') {

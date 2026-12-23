@@ -17,13 +17,18 @@ const paymentSchema = new mongoose.Schema(
     },
     method: {
       type: String,
-      enum: ['RAZORPAY', 'COD'],
+      enum: ['RAZORPAY', 'COD', 'UPI_QR'],
       required: true,
     },
     provider: {
       type: String,
-      enum: ['razorpay', 'cod'],
+      enum: ['razorpay', 'cod', 'upi_qr'],
       required: true,
+    },
+    upiTransactionId: {
+      type: String,
+      default: '',
+      trim: true,
     },
     razorpayOrderId: {
       type: String,

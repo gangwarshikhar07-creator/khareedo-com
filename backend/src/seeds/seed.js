@@ -1394,7 +1394,7 @@ async function seed() {
 
     const customer2 = await User.create({
       name: 'Rohan Verma',
-      email: 'rohan@Khareedo.com.com',
+      email: 'rohan@khareedo.com',
       password: 'Password@123',
       phone: '9822334455',
       role: 'customer',

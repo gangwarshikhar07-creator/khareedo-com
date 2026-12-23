@@ -3,7 +3,7 @@ import api, { getErrorMessage } from '../services/api';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 
-const GUEST_CART_KEY = 'Khareedo.com_guest_cart';
+const GUEST_CART_KEY = 'khareedo_guest_cart';
 
 const EMPTY_PRICING = {
   mrpTotal: 0,

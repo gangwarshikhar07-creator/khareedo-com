@@ -1,4 +1,4 @@
-import { env, isRazorpayConfigured } from '../config/env.js';
+import { env, isRazorpayConfigured, isUpiConfigured } from '../config/env.js';
 import { getRazorpayClient } from '../config/razorpay.js';
 import { Cart } from '../models/Cart.js';
 import { Order } from '../models/Order.js';
@@ -99,6 +99,10 @@ export const getPaymentConfig = asyncHandler(async (_req, res) => {
     success: true,
     razorpayConfigured: isRazorpayConfigured(),
     razorpayKeyId: isRazorpayConfigured() ? env.razorpayKeyId : '',
+    upiConfigured: isUpiConfigured(),
+    upiId: isUpiConfigured() ? env.upiId : '',
+    upiPayeeName: env.upiPayeeName || 'Khareedo.com',
+    upiQrImageUrl: isUpiConfigured() ? env.upiQrImageUrl : '',
     currency: 'INR',
     codAvailable: true,
   });
@@ -106,14 +110,21 @@ export const getPaymentConfig = asyncHandler(async (_req, res) => {
 
 /**
  * POST /api/orders/checkout
- * Creates an order with Cash on Delivery OR initializes a Razorpay Test Mode order.
+ * Creates an order with Cash on Delivery, direct UPI QR (with UTR), OR initializes a Razorpay order.
  * Supports `idempotencyKey` to prevent accidental duplicate orders on double-clicks/retries.
  */
 export const createOrder = asyncHandler(async (req, res) => {
-  const { shippingAddressId, shippingAddress: inlineAddress, paymentMethod, couponCode, idempotencyKey } = req.body;
+  const {
+    shippingAddressId,
+    shippingAddress: inlineAddress,
+    paymentMethod,
+    couponCode,
+    idempotencyKey,
+    upiTransactionId,
+  } = req.body;
 
-  if (!['COD', 'RAZORPAY'].includes(paymentMethod)) {
-    throw new ApiError(400, 'Please choose a valid payment method (Razorpay or Cash on Delivery).');
+  if (!['COD', 'RAZORPAY', 'UPI_QR'].includes(paymentMethod)) {
+    throw new ApiError(400, 'Please choose a valid payment method (Razorpay, UPI QR, or Cash on Delivery).');
   }
 
   // Prevent duplicate orders if the same checkout request is retried
@@ -200,6 +211,82 @@ export const createOrder = asyncHandler(async (req, res) => {
     return res.status(201).json({
       success: true,
       message: 'Order placed successfully!',
+      order,
+    });
+  }
+
+  // ---------------- DIRECT UPI QR / UTR FLOW ----------------
+  if (paymentMethod === 'UPI_QR') {
+    if (!isUpiConfigured()) {
+      throw new ApiError(
+        503,
+        'UPI QR payment is not configured yet. Add UPI_ID (or UPI_QR_IMAGE_URL) in backend environment variables.'
+      );
+    }
+
+    const cleanUtr = String(upiTransactionId || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{8,30}$/.test(cleanUtr)) {
+      throw new ApiError(
+        400,
+        'Please enter a valid UPI UTR / Transaction Reference ID (8–30 letters or digits).'
+      );
+    }
+
+    await reserveInventory(orderItems);
+
+    let order;
+    try {
+      order = await Order.create({
+        orderNumber,
+        user: req.user._id,
+        items: orderItems,
+        shippingAddress,
+        paymentMethod: 'UPI_QR',
+        paymentStatus: 'Awaiting Verification',
+        orderStatus: 'Pending',
+        upiTransactionId: cleanUtr,
+        pricing: {
+          mrpTotal: pricing.mrpTotal,
+          subtotal: pricing.subtotal,
+          catalogDiscount: pricing.catalogDiscount,
+          couponCode: pricing.couponCode,
+          couponDiscount: pricing.couponDiscount,
+          deliveryCharge: pricing.deliveryCharge,
+          gstIncluded: pricing.gstIncluded,
+          totalAmount: pricing.totalAmount,
+        },
+        inventoryDeducted: true,
+        ...(normalizedKey ? { idempotencyKey: normalizedKey } : {}),
+        statusHistory: [
+          {
+            status: 'Pending',
+            note: `UPI payment submitted (UTR: ${cleanUtr}) — awaiting admin verification`,
+          },
+        ],
+      });
+
+      await Payment.create({
+        order: order._id,
+        user: req.user._id,
+        method: 'UPI_QR',
+        provider: 'upi_qr',
+        upiTransactionId: cleanUtr,
+        amount: pricing.totalAmount,
+        currency: 'INR',
+        status: 'created',
+      });
+
+      cart.items = [];
+      cart.couponCode = '';
+      await cart.save();
+    } catch (error) {
+      await restoreInventory(orderItems);
+      throw error;
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'UPI payment submitted! Your order will be confirmed after verification.',
       order,
     });
   }

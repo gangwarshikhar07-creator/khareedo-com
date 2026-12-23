@@ -12,7 +12,7 @@ const api = axios.create({
 
 // Also attach Bearer token from localStorage when present (works smoothly across ports)
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('Khareedo.com_token');
+  const token = localStorage.getItem('khareedo_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

@@ -65,22 +65,22 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => {
-                setEmail('customer@Khareedo.com.com');
+                setEmail('customer@khareedo.com');
                 setPassword('Customer@123');
               }}
               className="block w-full rounded-lg bg-white/10 px-3 py-2 text-left transition hover:bg-white/20"
             >
-              <span className="font-bold">Customer:</span> customer@Khareedo.com.com / Customer@123
+              <span className="font-bold">Customer:</span> customer@khareedo.com / Customer@123
             </button>
             <button
               type="button"
               onClick={() => {
-                setEmail('admin@Khareedo.com.com');
+                setEmail('admin@khareedo.com');
                 setPassword('Admin@123');
               }}
               className="block w-full rounded-lg bg-white/10 px-3 py-2 text-left transition hover:bg-white/20"
             >
-              <span className="font-bold">Admin:</span> admin@Khareedo.com.com / Admin@123
+              <span className="font-bold">Admin:</span> admin@khareedo.com / Admin@123
             </button>
           </div>
         </div>
@@ -158,7 +158,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => {
-                setEmail('customer@Khareedo.com.com');
+                setEmail('customer@khareedo.com');
                 setPassword('Customer@123');
               }}
               className="btn-secondary flex-1 text-xs"
@@ -168,7 +168,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => {
-                setEmail('admin@Khareedo.com.com');
+                setEmail('admin@khareedo.com');
                 setPassword('Admin@123');
               }}
               className="btn-secondary flex-1 text-xs"

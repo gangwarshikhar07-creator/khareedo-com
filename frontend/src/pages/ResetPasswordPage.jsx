@@ -32,7 +32,7 @@ export function ResetPasswordPage() {
     try {
       const { data } = await api.post(`/auth/reset-password/${token}`, { password });
       if (data.token) {
-        localStorage.setItem('Khareedo.com_token', data.token);
+        localStorage.setItem('khareedo_token', data.token);
       }
       await refreshUser();
       showToast('Password reset successfully!');

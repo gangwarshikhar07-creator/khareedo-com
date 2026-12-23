@@ -75,12 +75,12 @@ const orderSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ['RAZORPAY', 'COD'],
+      enum: ['RAZORPAY', 'COD', 'UPI_QR'],
       required: true,
     },
     paymentStatus: {
       type: String,
-      enum: ['Pending', 'Paid', 'Failed', 'Refunded'],
+      enum: ['Pending', 'Awaiting Verification', 'Paid', 'Failed', 'Refunded'],
       default: 'Pending',
     },
     orderStatus: {
@@ -108,6 +108,11 @@ const orderSchema = new mongoose.Schema(
       type: String,
       default: '',
       index: true,
+    },
+    upiTransactionId: {
+      type: String,
+      default: '',
+      trim: true,
     },
     idempotencyKey: {
       type: String,

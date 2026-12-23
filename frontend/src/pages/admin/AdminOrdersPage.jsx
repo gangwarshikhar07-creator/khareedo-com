@@ -123,8 +123,15 @@ export function AdminOrdersPage() {
                       <td className="px-5 py-3 text-xs text-slate-500">{formatDate(order.createdAt)}</td>
                       <td className="px-5 py-3">
                         <div className="flex flex-col items-start gap-1">
-                          <span className="text-[11px] font-bold text-slate-600">{order.paymentMethod}</span>
+                          <span className="text-[11px] font-bold text-slate-600">
+                            {order.paymentMethod === 'UPI_QR' ? 'UPI QR' : order.paymentMethod}
+                          </span>
                           <PaymentStatusBadge status={order.paymentStatus} />
+                          {order.upiTransactionId && (
+                            <span className="font-mono text-[10px] font-bold text-brand-700">
+                              UTR: {order.upiTransactionId}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-5 py-3 font-extrabold text-slate-900">

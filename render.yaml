@@ -26,9 +26,15 @@ services:
       - key: CLIENT_URL
         sync: false # Set to your frontend Render URL, e.g. https://khareedo-frontend.onrender.com
       - key: RAZORPAY_KEY_ID
-        sync: false # Optional: rzp_test_* key from Razorpay Test Mode
+        sync: false # Optional: rzp_test_* or rzp_live_* key from Razorpay
       - key: RAZORPAY_KEY_SECRET
-        sync: false # Optional: secret from Razorpay Test Mode
+        sync: false # Optional: secret from Razorpay
+      - key: UPI_ID
+        sync: false # Optional: your UPI ID (e.g. name@okaxis) for direct UPI QR checkout
+      - key: UPI_PAYEE_NAME
+        value: Khareedo.com
+      - key: UPI_QR_IMAGE_URL
+        sync: false # Optional: direct link to your own GPay/PhonePe/Paytm QR image
 
   # 2. React + Vite Frontend Static Site
   - type: web

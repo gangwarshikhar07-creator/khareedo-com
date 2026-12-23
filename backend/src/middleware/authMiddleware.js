@@ -5,8 +5,8 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from './asyncHandler.js';
 
 function extractToken(req) {
-  if (req.cookies?.Khareedo.com_token) {
-    return req.cookies.Khareedo.com_token;
+  if (req.cookies?.khareedo_token) {
+    return req.cookies.khareedo_token;
   }
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {

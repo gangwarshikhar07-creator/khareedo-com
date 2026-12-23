@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Banknote,
   CheckCircle2,
+  Copy,
   CreditCard,
   Info,
   Lock,
   MapPin,
   Plus,
+  QrCode,
   ShoppingBag,
 } from 'lucide-react';
 import api, { getErrorMessage } from '../services/api';
@@ -44,9 +46,14 @@ export function CheckoutPage() {
   const [savingAddress, setSavingAddress] = useState(false);
 
   const [paymentMethod, setPaymentMethod] = useState('COD');
+  const [upiTransactionId, setUpiTransactionId] = useState('');
   const [paymentConfig, setPaymentConfig] = useState({
     razorpayConfigured: false,
     razorpayKeyId: '',
+    upiConfigured: false,
+    upiId: '',
+    upiPayeeName: 'Khareedo.com',
+    upiQrImageUrl: '',
   });
   const [placingOrder, setPlacingOrder] = useState(false);
   const idempotencyKeyRef = useRef(generateIdempotencyKey());
@@ -70,6 +77,8 @@ export function CheckoutPage() {
         setPaymentConfig(data);
         if (data.razorpayConfigured) {
           setPaymentMethod('RAZORPAY');
+        } else if (data.upiConfigured) {
+          setPaymentMethod('UPI_QR');
         }
       })
       .catch(() => {});
@@ -113,6 +122,14 @@ export function CheckoutPage() {
       return;
     }
 
+    if (paymentMethod === 'UPI_QR') {
+      const cleanUtr = upiTransactionId.trim().toUpperCase();
+      if (!/^[A-Z0-9]{8,30}$/.test(cleanUtr)) {
+        showToast('Please enter a valid 8–30 character UPI UTR / Transaction ID.', 'error');
+        return;
+      }
+    }
+
     setPlacingOrder(true);
     try {
       const { data } = await api.post('/orders/checkout', {
@@ -120,12 +137,13 @@ export function CheckoutPage() {
         paymentMethod,
         couponCode: pricing.couponCode || '',
         idempotencyKey: idempotencyKeyRef.current,
+        ...(paymentMethod === 'UPI_QR' ? { upiTransactionId: upiTransactionId.trim().toUpperCase() } : {}),
       });
 
       const createdOrder = data.order;
 
-      // ---------- Cash on Delivery ----------
-      if (paymentMethod === 'COD') {
+      // ---------- Cash on Delivery or UPI QR ----------
+      if (paymentMethod === 'COD' || paymentMethod === 'UPI_QR') {
         clearLocalCartState();
         idempotencyKeyRef.current = generateIdempotencyKey();
         showToast('Order placed successfully!');
@@ -433,6 +451,122 @@ export function CheckoutPage() {
                 </div>
               </label>
 
+              {/* Direct UPI QR / UPI ID option */}
+              <label
+                className={`flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-4 transition ${
+                  paymentMethod === 'UPI_QR'
+                    ? 'border-brand-600 bg-brand-50/50'
+                    : 'border-slate-200 hover:border-slate-300'
+                } ${!paymentConfig.upiConfigured ? 'opacity-80' : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  checked={paymentMethod === 'UPI_QR'}
+                  disabled={!paymentConfig.upiConfigured}
+                  onChange={() => setPaymentMethod('UPI_QR')}
+                  className="mt-1 h-4 w-4 text-brand-600"
+                />
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <QrCode className="h-5 w-5 text-emerald-600" />
+                    <span className="text-sm font-bold text-slate-900">
+                      UPI QR / PhonePe / GPay / Paytm
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700">
+                      Direct UPI
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-600">
+                    Scan the QR code or pay directly using your UPI app, then enter your 12-digit
+                    UTR / Transaction ID to verify your order.
+                  </p>
+
+                  {!paymentConfig.upiConfigured ? (
+                    <div className="mt-2.5 flex items-start gap-2 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800 border border-amber-200">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>
+                        To enable Direct UPI QR, set <code>UPI_ID</code> (e.g.{' '}
+                        <code>yourname@okaxis</code>) or <code>UPI_QR_IMAGE_URL</code> in Render /{' '}
+                        <code>backend/.env</code>.
+                      </span>
+                    </div>
+                  ) : (
+                    paymentMethod === 'UPI_QR' && (
+                      <div className="mt-4 rounded-2xl border border-emerald-200 bg-white p-4 space-y-4">
+                        <div className="flex flex-col sm:flex-row items-center gap-4">
+                          <img
+                            src={
+                              paymentConfig.upiQrImageUrl ||
+                              `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
+                                `upi://pay?pa=${paymentConfig.upiId}&pn=${paymentConfig.upiPayeeName}&am=${pricing.totalAmount}&cu=INR&tn=KhareedoOrder`
+                              )}`
+                            }
+                            alt="UPI Payment QR Code"
+                            className="h-40 w-40 rounded-xl border border-slate-200 bg-white p-2 object-contain"
+                          />
+                          <div className="flex-1 space-y-2 text-center sm:text-left">
+                            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                              Pay Exactly
+                            </p>
+                            <p className="text-2xl font-extrabold text-slate-900">
+                              {formatCurrency(pricing.totalAmount)}
+                            </p>
+                            {paymentConfig.upiId && (
+                              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <code className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-800">
+                                  {paymentConfig.upiId}
+                                </code>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard?.writeText(paymentConfig.upiId);
+                                    showToast('UPI ID copied!');
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                                >
+                                  <Copy className="h-3 w-3" /> Copy
+                                </button>
+                              </div>
+                            )}
+                            {paymentConfig.upiId && (
+                              <a
+                                href={`upi://pay?pa=${encodeURIComponent(
+                                  paymentConfig.upiId
+                                )}&pn=${encodeURIComponent(
+                                  paymentConfig.upiPayeeName
+                                )}&am=${pricing.totalAmount}&cu=INR&tn=KhareedoOrder`}
+                                className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                              >
+                                Open in UPI App
+                              </a>
+                            )}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="mb-1 block text-xs font-bold text-slate-700">
+                            Enter UPI UTR / Transaction Reference ID *
+                          </label>
+                          <input
+                            type="text"
+                            value={upiTransactionId}
+                            onChange={(e) => setUpiTransactionId(e.target.value.toUpperCase())}
+                            placeholder="e.g. 435812345678"
+                            className="input-field font-mono uppercase"
+                          />
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            Order status starts as <strong>Pending (Awaiting Verification)</strong>{' '}
+                            and switches to <strong>Confirmed</strong> once the admin verifies your
+                            UTR.
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              </label>
+
               {/* Cash on Delivery option */}
               <label
                 className={`flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-4 transition ${
@@ -522,6 +656,8 @@ export function CheckoutPage() {
                 ? 'Processing Order...'
                 : paymentMethod === 'RAZORPAY'
                 ? `Pay ${formatCurrency(pricing.totalAmount)} with Razorpay`
+                : paymentMethod === 'UPI_QR'
+                ? `Submit UPI Payment & Place Order`
                 : `Place Order (${formatCurrency(pricing.totalAmount)})`}
             </button>
 

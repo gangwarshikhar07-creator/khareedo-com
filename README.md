@@ -130,7 +130,7 @@ cp .env.example .env
 *(On Windows PowerShell: `Copy-Item .env.example .env`)*
 
 Edit `backend/.env`:
-- `MONGODB_URI`: keep `mongodb://127.0.0.1:27017/Khareedo.com` for local MongoDB, or paste your MongoDB Atlas connection string.
+- `MONGODB_URI`: keep `mongodb://127.0.0.1:27017/khareedo` for local MongoDB, or paste your MongoDB Atlas connection string.
 - `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET`:
   1. Sign in to https://dashboard.razorpay.com/ and switch the toggle to **Test Mode**.
   2. Go to **Settings → API Keys → Generate Test Key**.
@@ -164,8 +164,8 @@ This populates **9 categories**, **42 products** (including 5G mobiles, tablets,
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Customer** | `customer@Khareedo.com.com` | `Customer@123` |
-| **Admin** | `admin@Khareedo.com.com` | `Admin@123` |
+| **Customer** | `customer@khareedo.com` | `Customer@123` |
+| **Admin** | `admin@khareedo.com` | `Admin@123` |
 
 *(You can also click the quick-fill demo buttons on the `/login` page.)*
 

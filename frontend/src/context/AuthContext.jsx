@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
       const { data } = await api.get('/auth/me');
       setUser(data.user);
     } catch {
-      localStorage.removeItem('Khareedo.com_token');
+      localStorage.removeItem('khareedo_token');
       setUser(null);
     } finally {
       setLoading(false);
@@ -26,7 +26,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
     if (data.token) {
-      localStorage.setItem('Khareedo.com_token', data.token);
+      localStorage.setItem('khareedo_token', data.token);
     }
     setUser(data.user);
     return data;
@@ -35,7 +35,7 @@ export function AuthProvider({ children }) {
   const register = useCallback(async (payload) => {
     const { data } = await api.post('/auth/register', payload);
     if (data.token) {
-      localStorage.setItem('Khareedo.com_token', data.token);
+      localStorage.setItem('khareedo_token', data.token);
     }
     setUser(data.user);
     return data;
@@ -45,7 +45,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout');
     } finally {
-      localStorage.removeItem('Khareedo.com_token');
+      localStorage.removeItem('khareedo_token');
       setUser(null);
     }
   }, []);
