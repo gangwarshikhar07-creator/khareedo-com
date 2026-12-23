@@ -14,6 +14,8 @@ import cartRoutes from './routes/cartRoutes.js';
 import wishlistRoutes from './routes/wishlistRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import { Product } from './models/Product.js';
+import { runSeedData } from './seeds/seed.js';
 
 const app = express();
 
@@ -72,6 +74,36 @@ app.get('/api/health', (_req, res) => {
     status: 'ok',
     timestamp: new Date().toISOString(),
   });
+});
+
+// Safe one-click browser seed endpoint (for Render Free Plan where Shell is unavailable)
+// Only runs when secret key matches AND database is empty (or ?reset=yes is passed intentionally)
+app.get('/api/seed-init', async (req, res, next) => {
+  try {
+    const expectedKey = process.env.SEED_SECRET || 'khareedo-init-2026';
+    if (req.query.key !== expectedKey) {
+      return res.status(403).json({ success: false, message: 'Invalid seed key.' });
+    }
+
+    const existingCount = await Product.countDocuments();
+    if (existingCount > 0 && req.query.reset !== 'yes') {
+      return res.json({
+        success: true,
+        alreadySeeded: true,
+        message: `Database already has ${existingCount} products. Add &reset=yes only if you want to reset demo data.`,
+        products: existingCount,
+      });
+    }
+
+    const summary = await runSeedData();
+    return res.json({
+      success: true,
+      message: 'Khareedo.com seeded successfully with all categories, sneakers, clothing, products, and demo logins!',
+      ...summary,
+    });
+  } catch (err) {
+    return next(err);
+  }
 });
 
 // Mount REST API routes

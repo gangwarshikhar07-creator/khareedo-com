@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import { env } from '../config/env.js';
@@ -1699,11 +1700,8 @@ function buildProducts(catMap) {
   ];
 }
 
-async function seed() {
-  try {
-    await connectDB();
-
-    console.log('Clearing existing Khareedo.com collections...');
+export async function runSeedData() {
+  console.log('Clearing existing Khareedo.com collections...');
     await Promise.all([
       Review.deleteMany({}),
       Payment.deleteMany({}),
@@ -2042,12 +2040,30 @@ async function seed() {
     console.log(`Products       : ${products.length}`);
     console.log(`Orders         : ${sampleOrderSpecs.length}`);
     console.log('-------------------------------------------');
-  } catch (error) {
-    console.error('❌ Seed failed:', error);
-    process.exitCode = 1;
-  } finally {
-    await mongoose.disconnect();
-  }
+
+    return {
+      categories: createdCategories.length,
+      products: products.length,
+      orders: sampleOrderSpecs.length,
+      adminEmail: admin.email,
+      customerEmail: customer.email,
+    };
 }
 
-seed();
+// Run as CLI only when invoked directly via `npm run seed`
+const isDirectRun =
+  process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
+if (isDirectRun) {
+  (async () => {
+    try {
+      await connectDB();
+      await runSeedData();
+    } catch (error) {
+      console.error('❌ Seed failed:', error);
+      process.exitCode = 1;
+    } finally {
+      await mongoose.disconnect();
+    }
+  })();
+}
