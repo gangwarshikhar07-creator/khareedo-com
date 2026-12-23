@@ -1,0 +1,48 @@
+# ============================================================
+# Khareedo.com - Render Blueprint Configuration
+# Deploy both Backend (Web Service) and Frontend (Static Site)
+# Docs: https://render.com/docs/blueprint-spec
+# ============================================================
+
+services:
+  # 1. Node.js + Express + MongoDB Backend API
+  - type: web
+    name: khareedo-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: MONGODB_URI
+        sync: false # Paste your MongoDB Atlas connection string in Render dashboard
+      - key: CLIENT_URL
+        sync: false # Set to your frontend Render URL, e.g. https://khareedo-frontend.onrender.com
+      - key: RAZORPAY_KEY_ID
+        sync: false # Optional: rzp_test_* key from Razorpay Test Mode
+      - key: RAZORPAY_KEY_SECRET
+        sync: false # Optional: secret from Razorpay Test Mode
+
+  # 2. React + Vite Frontend Static Site
+  - type: web
+    name: khareedo-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false # Set to your backend Render URL + /api, e.g. https://khareedo-backend.onrender.com/api
+      - key: VITE_APP_NAME
+        value: Khareedo.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
